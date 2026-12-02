@@ -258,11 +258,12 @@ func (C *PublicJsCtrl) New(c *gin.Context) {
 	}
 
 	db := *global.GVA_DB
-	var 局_临时Id = service.NewPublicJs(c, &db).Name取Id([]int{service.Js类型_公共函数, service.Js类型_任务池Hook函数, service.Js类型_ApiHook函数}, 请求.Name)
+	var 局_临时Id = service.NewPublicJs(c, &db).Name取Id2(请求.Name)
 	if 局_临时Id != 0 && 局_临时Id != 请求.Id {
 		response.FailWithMessage("公共函数名已存在", c)
 		return
 	}
+
 	局_禁止字符串 := []string{".", "/", "\\", "|", ":", "\"", "<", ">", "@", "&", "^", "%", "$", "#", "!", "`", "~", " "}
 
 	if W文本_是否存在_任意(请求.Name, 局_禁止字符串) {

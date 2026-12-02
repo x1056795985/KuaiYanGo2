@@ -89,6 +89,7 @@ func (C *AgentUserFull) GetList(c *gin.Context) {
 		Type     int    `json:"type"`
 		Keywords string `json:"keywords"`
 		Order    int    `json:"order"`
+		Role     int    `json:"role"`
 	}
 	if !C.ToJSON(c, &请求) {
 		return
@@ -104,6 +105,10 @@ func (C *AgentUserFull) GetList(c *gin.Context) {
 	}
 	if 请求.Status == 1 || 请求.Status == 2 {
 		局_DB.Where("Status = ?", 请求.Status)
+	}
+	//代理级别:db_Agent_Level中该用户链路条数,1一级 2二级 3三级,与列表Role字段同源
+	if 请求.Role >= 1 && 请求.Role <= 3 {
+		局_DB.Where("(SELECT COUNT(*) FROM db_Agent_Level WHERE db_Agent_Level.Uid = db_User.Id) = ?", 请求.Role)
 	}
 	if 请求.Keywords != "" {
 		switch 请求.Type {

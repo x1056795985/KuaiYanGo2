@@ -64,6 +64,17 @@ func (s *PublicJs) Name取Id(AppId []int, Name string) int {
 	return Id
 }
 
+// Name取Id 按AppId数组和Name取公共JS函数Id
+func (s *PublicJs) Name取Id2(Name string) int {
+	if Name == "" {
+		return 0
+	}
+	var Id int
+
+	s.db.Model(dbm.DB_PublicJs{}).Select("Id").Where("Name=?", Name).First(&Id)
+	return Id
+}
+
 // Z置值 按id修改公共JS函数值
 func (s *PublicJs) Z置值(id int, Value string) error {
 	return s.db.Model(dbm.DB_PublicJs{}).Select("Value").Where("id=?", id).Update("Value", Value).Error

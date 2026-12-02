@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 var L_log log
@@ -20,6 +21,9 @@ const Log用户消息类型_其他 = 1
 const Log用户消息类型_bug提交 = 2
 const Log用户消息类型_投诉建议 = 3
 const Log用户消息类型_系统执行错误 = 4
+
+// 用户消息Note字段为varchar(10000),按字符数留余量截断,避免客户端上报超长异常堆栈时触发 Error 1406
+const 用户消息Note最大字符数 = 9000
 
 const Log风控类型_Api异常调用 = 1
 
@@ -128,12 +132,14 @@ func (j *log) S输出日志(c *gin.Context, logData interface{}) (err error) {
 			if v.Time == 0 {
 				v.Time = time.Now().Unix()
 			}
+			v.Note = 截断UTF8文本(v.Note, 用户消息Note最大字符数)
 			err3 = tx.Model(dbm.DB_LogUserMsg{}).Create(&v).Error
 		case []dbm.DB_LogUserMsg: //用户消息日志
 			for i := range v {
 				if v[i].Time == 0 {
 					v[i].Time = time.Now().Unix()
 				}
+				v[i].Note = 截断UTF8文本(v[i].Note, 用户消息Note最大字符数)
 				err3 = tx.Model(dbm.DB_LogUserMsg{}).Create(&v[i]).Error
 			}
 		case dbm.DB_LogRiskControl: //风控日志
@@ -159,6 +165,15 @@ func isInterfaceAnArray(i interface{}) bool {
 
 	// 检查其 Kind 是否为数组
 	return value.Kind() == reflect.Array || value.Kind() == reflect.Slice
+}
+
+// 截断UTF8文本 按字符数安全截断文本,避免超过数据库字段长度导致 Error 1406 (Data too long)
+func 截断UTF8文本(文本 string, 最大字符数 int) string {
+	if 最大字符数 <= 0 || utf8.RuneCountInString(文本) <= 最大字符数 {
+		return 文本
+	}
+	局_字符 := []rune(文本)
+	return string(局_字符[:最大字符数]) + "...(内容过长已截断)"
 }
 
 func (j *log) S上报异常(异常内容 string) (err error) {
