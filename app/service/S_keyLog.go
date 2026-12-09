@@ -38,6 +38,8 @@ func (s *LogKey) GetList(请求 request.List, AppId int, rangeTime []string) (in
 				Or("NewKey LIKE ?", "%"+请求.Keywords+"%"))
 		case 4: //ip
 			局_DB.Where("ip LIKE ? ", "%"+请求.Keywords+"%")
+		case 5: //uid
+			局_DB.Where("uid = ?", 请求.Keywords)
 		}
 	}
 

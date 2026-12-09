@@ -201,6 +201,61 @@ func (C *KaClass) SaveInfo(c *gin.Context) {
 	response.OkWithMessage("保存成功", c)
 }
 
+// BatchUpdatePrefix 批量修改卡类前缀(不影响已生成的卡号)
+func (C *KaClass) BatchUpdatePrefix(c *gin.Context) {
+	var 请求 struct {
+		Id     []int  `json:"Id"`     //卡类id数组
+		Prefix string `json:"Prefix"` //新前缀
+	}
+	if !C.ToJSON(c, &请求) {
+		return
+	}
+
+	if len(请求.Id) == 0 {
+		response.FailWithMessage("Id数组为空", c)
+		return
+	}
+
+	var msg string
+	if 请求.Prefix != "" && !utils.Z正则_是否英数(请求.Prefix, &msg) {
+		response.FailWithMessage("卡类前缀"+msg, c)
+		return
+	}
+
+	db := *global.GVA_DB
+	S := service.NewKaClass(c, &db)
+
+	局_卡类数组, err := S.Id取详细信息_数组(请求.Id)
+	if err != nil {
+		response.FailWithMessage("查询卡类失败", c)
+		return
+	}
+	if len(局_卡类数组) == 0 {
+		response.FailWithMessage("卡类不存在", c)
+		return
+	}
+	//校验新前缀在制卡时的可用长度
+	for 索引 := range 局_卡类数组 {
+		if 局_卡类数组[索引].KaLength-len(请求.Prefix) < 10 {
+			response.FailWithMessage("卡类["+局_卡类数组[索引].Name+"]制卡可随机字符长度小于10,请增加卡长度或减少前缀长度", c)
+			return
+		}
+		if 局_卡类数组[索引].KaLength+len(请求.Prefix) > 191 {
+			response.FailWithMessage("卡类["+局_卡类数组[索引].Name+"]前缀过长,请减少前缀长度", c)
+			return
+		}
+	}
+
+	影响行数, err := S.UpdateMap(请求.Id, map[string]interface{}{
+		"Prefix": 请求.Prefix,
+	})
+	if err != nil {
+		response.FailWithMessage("修改失败", c)
+		return
+	}
+	response.OkWithMessage("修改成功,数量"+strconv.FormatInt(影响行数, 10), c)
+}
+
 // New 新建卡类
 func (C *KaClass) New(c *gin.Context) {
 	var 请求 dbm.DB_KaClass

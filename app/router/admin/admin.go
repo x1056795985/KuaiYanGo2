@@ -247,6 +247,7 @@ func (r *AllRouter) InitAdminRouter(router *gin.RouterGroup) {
 		adminRouter.POST("kaClass/new", 局_KaClass.New)
 		adminRouter.POST("kaClass/getInfo", 局_KaClass.Info)
 		adminRouter.POST("kaClass/saveInfo", 局_KaClass.SaveInfo)
+		adminRouter.POST("kaClass/updatePrefix", 局_KaClass.BatchUpdatePrefix)
 		if !(global.GVA_Viper.GetInt("系统模式") == 1) {
 			adminRouter.POST("kaClass/delete", 局_KaClass.Delete)
 		}

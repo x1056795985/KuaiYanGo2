@@ -71,6 +71,23 @@ func (s *KaClass) Update(Id int, 数据 map[string]interface{}) (row int64, err 
 	return tx.RowsAffected, tx.Error
 }
 
+// 改
+func (s *KaClass) UpdateMap(Id []int, data map[string]interface{}) (row int64, err error) {
+	var total int64
+	for i := 0; i < len(Id); i += batchSize {
+		end := i + batchSize
+		if end > len(Id) {
+			end = len(Id)
+		}
+		tx := s.db.Model(dbm.DB_KaClass{}).Where("id in ?", Id[i:end]).Updates(data)
+		if tx.Error != nil {
+			return total, tx.Error
+		}
+		total += tx.RowsAffected
+	}
+	return total, nil
+}
+
 // 获取列表
 func (s *KaClass) GetList(请求 request.List, AppId int, ids []int) (int64, []dbm.DB_KaClass, error) {
 
